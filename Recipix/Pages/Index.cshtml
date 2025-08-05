@@ -1,0 +1,91 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home page";
+}
+
+<div class="container mt-4" x-data="recipix()">
+    <div x-show="loading" class="text-center">
+        <div class="spinner-border text-primary" role="status"></div>
+        <p class="mt-2">Analyzing your dish...</p>
+    </div>
+
+    <div x-show="!loading" class="row">
+        <div class="col-4">
+            <template x-if="imgSrc == null">
+                <div>
+                    @if (Model.UploadedImageBase64 is not null)
+                    {
+                        <div class="mb-3">
+                            <img src="@Model.UploadedImageBase64" alt="Uploaded preview" class="img-thumbnail" style="max-height:300px;" />
+                        </div>
+                    }
+                </div>
+            </template>
+
+            <template x-if="imgSrc">
+                <div class="mb-3">
+                    <img :src="imgSrc" alt="preview" class="img-thumbnail" style="max-height:300px" />
+                </div>
+            </template>
+
+            <form method="post" enctype="multipart/form-data" x-ref="form">
+                <div class="form-group">
+                    <label>Select Image:</label>
+                    <input type="file" class="form-control" name="ImageFile" required @@change="handleFileChange($event)" />
+                </div>
+
+                <button type="button" @@click="handleSubmit($event)" class="btn btn-primary mt-2">Get Recipe</button>
+            </form>
+        </div>
+
+        <div class="col-8">
+            @if (Model.Recipe is not null)
+            {
+                <div class="alert alert-success mt-3">
+                    <strong>Dish identified:</strong> @Model.Recipe.Name
+                </div>
+
+                <h5>Ingredients:</h5>
+                <ul>
+                    @foreach (var ingredient in Model.Recipe.Ingredients)
+                    {
+                        <li>@ingredient</li>
+                    }
+                </ul>
+
+                <h5>Steps:</h5>
+                <ol>
+                    @foreach (var step in Model.Recipe.Steps)
+                    {
+                        <li>@step</li>
+                    }
+                </ol>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function recipix() {
+            return {
+                imgSrc: null,
+                loading: false,
+                handleFileChange(event) {
+                    const file = event.target.files[0];
+                    if (file) {
+                        this.imgSrc = URL.createObjectURL(file);
+                    } else {
+                        this.imgSrc = null;
+                    }
+                },
+                handleSubmit(event) {
+                    event.preventDefault();
+                    this.loading = true;
+                    this.$refs.form.submit();
+                }
+            };
+        }
+    </script>
+}
